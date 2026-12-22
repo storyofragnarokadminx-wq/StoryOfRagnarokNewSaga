@@ -1,0 +1,123 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+}
+
+#log {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 5px 12px 5px 5px;
+  scrollbar-width: auto;
+  scrollbar-color: #b9a06e transparent;
+}
+
+#log::-webkit-scrollbar {
+  width: 9px;
+}
+
+#log::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+#log::-webkit-scrollbar-thumb {
+  background: #b9a06e;
+  border-radius: 8px;
+}
+
+.objective {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 7px 3px;
+  color: white;
+  font-family: Georgia, serif;
+  font-size: 15px;
+  line-height: 1.4;
+  text-shadow: 1px 1px 3px black, -1px -1px 2px black;
+}
+
+.objective.completed {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+
+.objective input {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  accent-color: #c5a36a;
+}
+</style>
+</head>
+
+<body>
+
+<div id="log">Loading objectives...</div>
+
+<script>
+const DATA_URL = "https://script.google.com/macros/s/AKfycbxZ0imPHkzwzY7dCd8N7BzqUCgjdTvot4_p0wnnxvZmT9TuyMyJXByIOeFQUULO_bdi/exec";
+
+function showObjectives(objectives) {
+  const log = document.getElementById("log");
+  log.innerHTML = "";
+
+  objectives.forEach(q => {
+    const item = document.createElement("div");
+
+    item.className = "objective" +
+      (q.completed ? " completed" : "");
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = q.completed;
+    checkbox.disabled = true;
+
+    const text = document.createElement("span");
+    text.textContent = q.text;
+
+    item.append(checkbox, text);
+    log.appendChild(item);
+  });
+}
+
+function loadObjectives() {
+  const oldScript = document.getElementById("data-script");
+  if (oldScript) oldScript.remove();
+
+  const script = document.createElement("script");
+  script.id = "data-script";
+  script.src = DATA_URL + "?callback=showObjectives&_=" + Date.now();
+
+  script.onerror = () => {
+    document.getElementById("log").textContent =
+      "Unable to load objectives.";
+  };
+
+  document.body.appendChild(script);
+}
+
+loadObjectives();
+setInterval(loadObjectives, 10000);
+</script>
+
+</body>
+</html>

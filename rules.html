@@ -19,34 +19,25 @@ html, body {
   background: transparent;
 }
 
-#rules-container {
-  width: 100%;
-  height: 100%;
-  overflow: auto;
-  padding: 5px;
-  font-family: Georgia, serif;
-  text-shadow: 1px 1px 3px black, -1px -1px 2px black;
-}
-
 #rules {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 5px;
+  font-family: Georgia, serif;
 }
 
 .rule {
   display: flex;
-  flex-direction: column;
-  color: #FFD700;
-}
-
-.rule-heading {
-  display: flex;
   align-items: center;
   gap: 6px;
+  color: #FFD700;
   font-size: 18px;
   font-weight: bold;
   line-height: 1.2;
+  white-space: nowrap;
+  text-shadow: 1px 1px 3px black, -1px -1px 2px black;
 }
 
 .rule input {
@@ -63,19 +54,8 @@ html, body {
   color: #FFD700;
 }
 
-.rule-description {
-  margin-left: 22px;
-  margin-top: 1px;
-  padding-bottom: 2px;
-  font-size: 14px;
-  line-height: 1.25;
-  font-weight: normal;
-  color: #FFD700;
-}
-
 .rule.disobeyed .rule-id,
-.rule.disobeyed .rule-text,
-.rule.disobeyed .rule-description {
+.rule.disobeyed .rule-text {
   color: #C8C5BE;
 }
 </style>
@@ -83,28 +63,26 @@ html, body {
 
 <body>
 
-<div id="rules-container">
-  <div id="rules">Loading...</div>
-</div>
+<div id="rules">Loading...</div>
 
 <script>
 const DATA_URL = "https://script.google.com/macros/s/AKfycbxZ0imPHkzwzY7dCd8N7BzqUCgjdTvot4_p0wnnxvZmT9TuyMyJXByIOeFQUULO_bdi/exec";
 
 const RULES = [
-  ["01", "NO OCDC", "No OCDC services or advantages."],
-  ["02", "NO MANUALS", "No Field Manuals or Battle Manuals."],
-  ["03", "NO BUILD RESETS", "No stat or skill resets."],
-  ["04", "SELF-EARNED EQUIPMENT", "Equipment and materials must be earned by you."],
-  ["05", "NO EXTERNAL BUFFS", "No buffs from outside your party."],
-  ["06", "50% GUILD TAX", "50% of earned Base EXP goes to your guild."],
-  ["07", "NO TELEPORT FOR TRAVEL", "No teleporting for travel."],
-  ["08", "NO OVERLEVELING", "Hunt within the permitted level range."],
-  ["09", "NO SAFE GRINDING", "No deliberately choosing hunting grounds that pose little or no threat."],
-  ["10", "NO REPEATED HUNTING GROUNDS", "Follow the monster kill quotas for each species."],
-  ["11", "NO MAP ABANDONMENT", "Complete declared hunting objectives before leaving an expedition map."],
-  ["12", "NO HEALER", "No free NPC healing services."],
-  ["13", "NO COMBAT LOGOUT", "No logging out to escape an active monster encounter."],
-  ["14", "PERMADEATH", "One PvE death means permanent retirement."]
+  ["01", "NO OCDC"],
+  ["02", "NO MANUALS"],
+  ["03", "NO BUILD RESETS"],
+  ["04", "SELF-EARNED EQUIPMENT"],
+  ["05", "NO EXTERNAL BUFFS"],
+  ["06", "50% GUILD TAX"],
+  ["07", "NO TELEPORT FOR TRAVEL"],
+  ["08", "NO OVERLEVELING"],
+  ["09", "NO SAFE GRINDING"],
+  ["10", "NO REPEATED HUNTING GROUNDS"],
+  ["11", "NO MAP ABANDONMENT"],
+  ["12", "NO HEALER"],
+  ["13", "NO COMBAT LOGOUT"],
+  ["14", "PERMADEATH"]
 ];
 
 let updateCounter = 0;
@@ -115,6 +93,7 @@ function showRules(data) {
 
   RULES.forEach(rule => {
     const idValue = rule[0];
+
     const savedRule = data.find(item =>
       String(item.id).padStart(2, "0") === idValue
     );
@@ -125,9 +104,6 @@ function showRules(data) {
 
     const item = document.createElement("div");
     item.className = "rule" + (disobeyed ? " disobeyed" : "");
-
-    const heading = document.createElement("div");
-    heading.className = "rule-heading";
 
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
@@ -140,10 +116,6 @@ function showRules(data) {
     const name = document.createElement("span");
     name.className = "rule-text";
     name.textContent = rule[1];
-
-    const description = document.createElement("div");
-    description.className = "rule-description";
-    description.textContent = rule[2];
 
     checkbox.addEventListener("change", function() {
       const previous = !checkbox.checked;
@@ -164,8 +136,7 @@ function showRules(data) {
       });
     });
 
-    heading.append(checkbox, id, name);
-    item.append(heading, description);
+    item.append(checkbox, id, name);
     container.appendChild(item);
   });
 }

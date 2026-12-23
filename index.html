@@ -41,14 +41,12 @@ html, body {
   background: #b9a06e;
   border-radius: 8px;
 }
-
-/* UNFINISHED QUESTS - GOLD */
 .objective {
   display: flex;
   align-items: flex-start;
   gap: 9px;
   padding: 7px 3px;
-color: #FFD700;
+  color: #FFD700;
   font-family: Georgia, serif;
   font-size: 20px;
   line-height: 1.4;
@@ -56,11 +54,17 @@ color: #FFD700;
   text-shadow: 1px 1px 3px black, -1px -1px 2px black;
 }
 
-/* FINISHED QUESTS - CREAM */
+.objective:not(.completed) span {
+  color: #FFD700 !important;
+}
+
 .objective.completed {
-  color: #F5E6C8;
   opacity: 1;
   text-decoration: line-through;
+}
+
+.objective.completed span {
+  color: #F5E6C8 !important;
 }
 
 .objective input {

@@ -23,8 +23,9 @@ html, body {
   width: 100%;
   height: 100%;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-flow: column;
   grid-template-rows: repeat(7, auto);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-content: start;
   column-gap: 18px;
   row-gap: 5px;

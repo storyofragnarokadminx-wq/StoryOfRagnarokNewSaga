@@ -1,0 +1,177 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+}
+
+#rules {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(7, auto);
+  align-content: start;
+  column-gap: 18px;
+  row-gap: 5px;
+  padding: 5px;
+}
+
+.rule {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  min-width: 0;
+  padding: 5px 3px;
+  color: #FFD700;
+  font-family: Georgia, serif;
+  font-size: 18px;
+  line-height: 1.35;
+  text-shadow: 1px 1px 3px black, -1px -1px 2px black;
+}
+
+.rule input {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: #c5a36a;
+  cursor: pointer;
+}
+
+.rule-id {
+  flex-shrink: 0;
+  color: #FFD700;
+}
+
+.rule-text {
+  color: #FFD700;
+  overflow-wrap: anywhere;
+}
+
+.rule.disobeyed .rule-id,
+.rule.disobeyed .rule-text {
+  color: #C8C5BE;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="rules">Loading rules...</div>
+
+<script>
+const DATA_URL = "https://script.google.com/macros/s/AKfycbxZ0imPHkzwzY7dCd8N7BzqUCgjdTvot4_p0wnnxvZmT9TuyMyJXByIOeFQUULO_bdi/exec";
+
+let updateCounter = 0;
+
+function showRules(data) {
+  const container = document.getElementById("rules");
+  container.innerHTML = "";
+
+  data.forEach(rule => {
+    const item = document.createElement("div");
+    item.className = "rule" + (rule.disobeyed ? " disobeyed" : "");
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = rule.disobeyed === true;
+
+    const id = document.createElement("span");
+    id.className = "rule-id";
+    id.textContent = String(rule.id).padStart(2, "0") + ".";
+
+    const name = document.createElement("span");
+    name.className = "rule-text";
+    name.textContent = rule.text;
+
+    checkbox.addEventListener("change", function() {
+      const previous = !checkbox.checked;
+      const newValue = checkbox.checked;
+
+      checkbox.disabled = true;
+
+      saveRule(rule.id, newValue, function(success) {
+        checkbox.disabled = false;
+
+        if (!success) {
+          checkbox.checked = previous;
+          alert("Unable to save rule status. Please try again.");
+          return;
+        }
+
+        item.classList.toggle("disobeyed", newValue);
+      });
+    });
+
+    item.append(checkbox, id, name);
+    container.appendChild(item);
+  });
+}
+
+function saveRule(ruleId, disobeyed, callback) {
+  const callbackName = "ruleUpdate" + (++updateCounter);
+
+  window[callbackName] = function(result) {
+    delete window[callbackName];
+    callback(result === true);
+  };
+
+  const script = document.createElement("script");
+
+  script.src = DATA_URL
+    + "?action=update"
+    + "&id=" + encodeURIComponent(ruleId)
+    + "&disobeyed=" + disobeyed
+    + "&callback=" + callbackName
+    + "&_=" + Date.now();
+
+  script.onerror = function() {
+    delete window[callbackName];
+    script.remove();
+    callback(false);
+  };
+
+  script.onload = function() {
+    script.remove();
+  };
+
+  document.body.appendChild(script);
+}
+
+function loadRules() {
+  const script = document.createElement("script");
+
+  script.src = DATA_URL
+    + "?view=rules"
+    + "&callback=showRules"
+    + "&_=" + Date.now();
+
+  script.onerror = function() {
+    document.getElementById("rules").textContent =
+      "Unable to load rules.";
+  };
+
+  document.body.appendChild(script);
+}
+
+loadRules();
+</script>
+
+</body>
+</html>

@@ -42,12 +42,13 @@ html, body {
   border-radius: 8px;
 }
 
+/* UNFINISHED QUESTS - GOLD */
 .objective {
   display: flex;
   align-items: flex-start;
   gap: 9px;
   padding: 7px 3px;
-  color: white;
+  color: #D4AF6A;
   font-family: Georgia, serif;
   font-size: 20px;
   line-height: 1.4;
@@ -55,8 +56,10 @@ html, body {
   text-shadow: 1px 1px 3px black, -1px -1px 2px black;
 }
 
+/* FINISHED QUESTS - CREAM */
 .objective.completed {
-  opacity: 0.55;
+  color: #F5E6C8;
+  opacity: 1;
   text-decoration: line-through;
 }
 
@@ -93,7 +96,7 @@ function showObjectives(objectives) {
     checkbox.disabled = true;
 
     const text = document.createElement("span");
-   text.innerHTML = q.text.replace(/\n/g, "<br>");
+    text.innerHTML = q.text.replace(/\n/g, "<br>");
 
     item.append(checkbox, text);
     log.appendChild(item);

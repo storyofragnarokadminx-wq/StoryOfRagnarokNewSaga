@@ -42,31 +42,30 @@ html, body {
   border-radius: 8px;
 }
 
-  .objective {
+.objective {
   display: flex;
   align-items: flex-start;
   gap: 9px;
   padding: 7px 3px;
-  color: #FFD700;
   font-family: Georgia, serif;
   font-size: 20px;
   line-height: 1.4;
   white-space: pre-line;
   text-shadow: 1px 1px 3px black, -1px -1px 2px black;
+  text-decoration: none !important;
+  opacity: 1;
+}
+
+.objective span {
+  text-decoration: none !important;
 }
 
 .objective:not(.completed) span {
   color: #FFD700 !important;
 }
 
-.objective.completed {
-  opacity: 1;
-  text-decoration: none;
-}
-
 .objective.completed span {
   color: #C8C5BE !important;
-  text-decoration: none;
 }
 
 .objective input {
@@ -76,6 +75,7 @@ html, body {
   margin: 2px 0 0;
   accent-color: #c5a36a;
 }
+
 </style>
 </head>
 
@@ -102,7 +102,7 @@ function showObjectives(objectives) {
     checkbox.disabled = true;
 
     const text = document.createElement("span");
-    text.innerHTML = q.text.replace(/\n/g, "<br>");
+    text.textContent = q.text;
 
     item.append(checkbox, text);
     log.appendChild(item);

@@ -40,13 +40,25 @@ html, body {
   text-shadow: 1px 1px 3px black, -1px -1px 2px black;
 }
 
-.rule input {
+.rule-status {
   flex-shrink: 0;
   width: 16px;
-  height: 16px;
-  margin: 0;
-  accent-color: #c5a36a;
+  height: 20px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: transparent;
+  font-family: Georgia, serif;
+  font-size: 19px;
+  font-weight: bold;
+  line-height: 20px;
   cursor: pointer;
+  text-shadow: none;
+}
+
+.rule.disobeyed .rule-status {
+  color: #FF4444;
+  text-shadow: 1px 1px 2px black;
 }
 
 .rule-id,
@@ -105,9 +117,13 @@ function showRules(data) {
     const item = document.createElement("div");
     item.className = "rule" + (disobeyed ? " disobeyed" : "");
 
-    const checkbox = document.createElement("input");
-    checkbox.type = "checkbox";
-    checkbox.checked = disobeyed;
+    const status = document.createElement("button");
+    status.className = "rule-status";
+    status.type = "button";
+    status.textContent = disobeyed ? "✕" : "";
+    status.setAttribute("aria-label",
+      disobeyed ? "Rule violated" : "Rule followed"
+    );
 
     const id = document.createElement("span");
     id.className = "rule-id";
@@ -117,26 +133,29 @@ function showRules(data) {
     name.className = "rule-text";
     name.textContent = rule[1];
 
-    checkbox.addEventListener("change", function() {
-      const previous = !checkbox.checked;
-      const newValue = checkbox.checked;
+    status.addEventListener("click", function() {
+      const previous = !item.classList.contains("disobeyed");
+      const newValue = !previous;
 
-      checkbox.disabled = true;
+      status.disabled = true;
 
       saveRule(idValue, newValue, function(success) {
-        checkbox.disabled = false;
+        status.disabled = false;
 
         if (!success) {
-          checkbox.checked = previous;
           alert("Unable to save rule status. Please try again.");
           return;
         }
 
         item.classList.toggle("disobeyed", newValue);
+        status.textContent = newValue ? "✕" : "";
+        status.setAttribute("aria-label",
+          newValue ? "Rule violated" : "Rule followed"
+        );
       });
     });
 
-    item.append(checkbox, id, name);
+    item.append(status, id, name);
     container.appendChild(item);
   });
 }
@@ -186,7 +205,7 @@ function loadRules() {
 
   document.body.appendChild(script);
 }
-  
+
 loadRules();
 </script>
 

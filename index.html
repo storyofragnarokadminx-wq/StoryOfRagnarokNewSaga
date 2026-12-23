@@ -93,7 +93,7 @@ function showObjectives(objectives) {
     checkbox.disabled = true;
 
     const text = document.createElement("span");
-    text.textContent = q.text;
+   text.innerHTML = q.text.replace(/\n/g, "<br>");
 
     item.append(checkbox, text);
     log.appendChild(item);

@@ -25,15 +25,7 @@ html, body {
   overflow: auto;
   padding: 5px;
   font-family: Georgia, serif;
-  color: #FFD700;
   text-shadow: 1px 1px 3px black, -1px -1px 2px black;
-}
-
-#header {
-  font-size: 23px;
-  font-weight: bold;
-  color: #FFD700;
-  margin-bottom: 8px;
 }
 
 #rules {
@@ -92,12 +84,28 @@ html, body {
 <body>
 
 <div id="rules-container">
-  <div id="header">RULES</div>
-  <div id="rules">Loading rules...</div>
+  <div id="rules">Loading...</div>
 </div>
 
 <script>
 const DATA_URL = "https://script.google.com/macros/s/AKfycbxZ0imPHkzwzY7dCd8N7BzqUCgjdTvot4_p0wnnxvZmT9TuyMyJXByIOeFQUULO_bdi/exec";
+
+const RULES = [
+  ["01", "NO OCDC", "No OCDC services or advantages."],
+  ["02", "NO MANUALS", "No Field Manuals or Battle Manuals."],
+  ["03", "NO BUILD RESETS", "No stat or skill resets."],
+  ["04", "SELF-EARNED EQUIPMENT", "Equipment and materials must be earned by you."],
+  ["05", "NO EXTERNAL BUFFS", "No buffs from outside your party."],
+  ["06", "50% GUILD TAX", "50% of earned Base EXP goes to your guild."],
+  ["07", "NO TELEPORT FOR TRAVEL", "No teleporting for travel."],
+  ["08", "NO OVERLEVELING", "Hunt within the permitted level range."],
+  ["09", "NO SAFE GRINDING", "No deliberately choosing hunting grounds that pose little or no threat."],
+  ["10", "NO REPEATED HUNTING GROUNDS", "Follow the monster kill quotas for each species."],
+  ["11", "NO MAP ABANDONMENT", "Complete declared hunting objectives before leaving an expedition map."],
+  ["12", "NO HEALER", "No free NPC healing services."],
+  ["13", "NO COMBAT LOGOUT", "No logging out to escape an active monster encounter."],
+  ["14", "PERMADEATH", "One PvE death means permanent retirement."]
+];
 
 let updateCounter = 0;
 
@@ -105,28 +113,37 @@ function showRules(data) {
   const container = document.getElementById("rules");
   container.innerHTML = "";
 
-  data.forEach(rule => {
+  RULES.forEach(rule => {
+    const idValue = rule[0];
+    const savedRule = data.find(item =>
+      String(item.id).padStart(2, "0") === idValue
+    );
+
+    const disobeyed = savedRule
+      ? savedRule.disobeyed === true
+      : false;
+
     const item = document.createElement("div");
-    item.className = "rule" + (rule.disobeyed ? " disobeyed" : "");
+    item.className = "rule" + (disobeyed ? " disobeyed" : "");
 
     const heading = document.createElement("div");
     heading.className = "rule-heading";
 
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
-    checkbox.checked = rule.disobeyed === true;
+    checkbox.checked = disobeyed;
 
     const id = document.createElement("span");
     id.className = "rule-id";
-    id.textContent = String(rule.id).padStart(2, "0") + ".";
+    id.textContent = idValue + ".";
 
     const name = document.createElement("span");
     name.className = "rule-text";
-    name.textContent = rule.text;
+    name.textContent = rule[1];
 
     const description = document.createElement("div");
     description.className = "rule-description";
-    description.textContent = rule.description || "";
+    description.textContent = rule[2];
 
     checkbox.addEventListener("change", function() {
       const previous = !checkbox.checked;
@@ -134,7 +151,7 @@ function showRules(data) {
 
       checkbox.disabled = true;
 
-      saveRule(rule.id, newValue, function(success) {
+      saveRule(idValue, newValue, function(success) {
         checkbox.disabled = false;
 
         if (!success) {
